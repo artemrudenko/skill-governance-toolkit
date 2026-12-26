@@ -25,8 +25,6 @@ metadata:
 
 Search all configured skill sources for skills matching a natural-language need. Return a ranked list with a match percentage, a quality tier, and the clearest next step for each result.
 
-**Runtime notes:** This skill runs sequentially.
-
 ## When to use
 
 **Always:**
@@ -60,6 +58,7 @@ Search all configured skill sources for skills matching a natural-language need.
 |---|---|---|---|
 | `NEED` | string | required | Natural-language description of what the user wants to accomplish |
 | `LIMIT` | integer | 5 (max 20) | Max results to return |
+| `PACKAGE_ROOTS` | local paths | optional | Explicit caller-supplied package directories for the read-only derived view |
 
 If `NEED` is not provided, ask the user for it before proceeding. Use `AskUserQuestion` only on hosts that provide it; otherwise ask plainly in chat. Non-interactive runs must provide `NEED`.
 
@@ -73,7 +72,8 @@ Collect sources in priority order and record, for each, whether it exists and wh
 - **Source 2 — Personal library (always):** `~/.{tool}/skills/`. Use the same reconciliation.
 - **Source 3 — Corporate library (from config):** read from `AGENTS.md` / `CLAUDE.md` / `GEMINI.md`, `.{tool}/config.yml`, or env vars. If not configured: note it, continue with sources 1–2.
 
-See `references/source-resolution.md` for full URL construction, config keys, auth header setup, and source-type detection rules.
+See `references/source-resolution.md` for URL/config. For explicit `PACKAGE_ROOTS`,
+use [local package discovery](../../references/package-identity.md); separate logical keys, source identities and host exports.
 
 ---
 
@@ -105,12 +105,11 @@ If total entries across all sources is 0: report sources checked and stop.
 
 ### Phase 1d — Attach cached quality scores
 
-Quality is computed by `skill-evaluate`, never here. Use the exact receipt
-lookup in [artifact score identity](../../references/score-identity.md) after
-Phase 2 shortlisting; hash local bytes but never load bodies into model context.
-Use the actual discovered source root/path, check containment, and accept only
-verified results including safety gate. Remote-only, legacy, stale, unavailable
-or conflicting receipts yield `quality = null`; no name/path-only fallback or remote score fetch.
+After Phase 2 shortlisting, use [exact artifact lookup](../../references/score-identity.md)
+with the discovered source root/path. Hash bytes without loading bodies into model context.
+Accept only verified results including safety gate; all others yield `quality = null`.
+For a reviewed package use the [package receipt](../../references/package-identity.md)
+with its caller-pinned manifest digest. No name/path-only fallback, remote fetch, or fallback from invalid package to directory.
 
 ---
 

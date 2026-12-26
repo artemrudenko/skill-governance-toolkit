@@ -791,6 +791,11 @@ if python3 "$ROOT/scripts/test_score_identity.py" >/dev/null 2>&1; then
 else
   fail "score identity tests failed — run: python3 scripts/test_score_identity.py"
 fi
+if python3 "$ROOT/scripts/test_package_identity.py" >/dev/null 2>&1; then
+  pass "package discovery and reviewed identity tests pass"
+else
+  fail "package identity tests failed — run: python3 scripts/test_package_identity.py"
+fi
 
 # ── P37: release-notes extraction from CHANGELOG ─────────────────────────────
 # The GitLab release job derives the per-tag Release body from CHANGELOG.md

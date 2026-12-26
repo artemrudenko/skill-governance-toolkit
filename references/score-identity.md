@@ -54,10 +54,11 @@ as `artifact_identity`. Otherwise save `artifact_identity: null`.
 Do not overwrite or migrate old JSONL rows.
 
 The identity scope binds the skill directory, not arbitrary dependencies
-elsewhere. If evaluation materially relies on unbound target package files,
-helpers, references, or unavailable inputs outside this directory, or the
-evaluation was incomplete, save a null identity and describe the limitation
-in the report. An evaluator-side rubric is not a target artifact. A reduced
+elsewhere. A separately reviewed, explicitly pinned runtime package may use
+the [package identity](package-identity.md) instead. If evaluation materially
+relies on unbound target files, helpers, references, unavailable inputs, or
+an incomplete evaluation, save a null identity and describe the limitation.
+A malformed or failed package identity must not fall back to directory identity. An evaluator-side rubric is not a target artifact. A reduced
 or incomplete security scan must not yield a verified receipt. This is a
 conservative pre/post byte check: evaluate stable inputs; it is not an
 immutable sandbox or protection against a hostile concurrent filesystem

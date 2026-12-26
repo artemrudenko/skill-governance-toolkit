@@ -62,6 +62,7 @@ metadata:
 | `SKILL_TARGET` | string | required | Skill name (e.g. `skill-find`) or direct path to `SKILL.md` |
 | `REWRITE` | boolean | `false` | If true, produce an improved version of the skill |
 | `SAVE_SCORE` | boolean | `true` | If true, append result to `out/scores/index.jsonl` |
+| `REVIEWED_PACKAGE` | root + external review manifest + pinned SHA-256 | optional | Caller-approved exact runtime file set; see package identity contract |
 | `REPORT_PATH` | path | `out/skill-evaluate/{SKILL_TARGET}-{YYYY-MM-DD}.md` | Where Phase 6 writes the detailed report file (per AGENTS.md path conventions) |
 | `VERBOSITY` | enum: `terse` / `standard` / `detailed` | `detailed` | Output depth. `terse` = summary table only. `standard` = previous (v1.4) format with rubric anchor + evidence. `detailed` = full 4-part per-dim blocks (What we check / What we found / Why it matters / How to raise the score). |
 
@@ -78,7 +79,9 @@ metadata:
    helper in [artifact score identity](../../references/score-identity.md).
    Read the **complete** file. Do not truncate. Bind the initial identity to
    the evaluation; if it cannot be identified, the report may proceed but its
-   cached score remains unverified.
+   cached score remains unverified. For an explicit `REVIEWED_PACKAGE`, use
+   [package identity](../../references/package-identity.md) instead of directory
+   identity, never an implicit or auto-generated approval.
 4. Record total line count.
 5. Verify the file contains instructional content (phases, steps, or rules). If it looks like documentation only — stop and report.
 6. Check for adjacent directories:
@@ -239,7 +242,9 @@ Use [artifact score identity](../../references/score-identity.md) to recheck
 the original artifact immediately before saving. Record `artifact_identity`
 only if the initial and final identities match, the evaluated target artifact
 set is fully bounded by that identity, and any resumed checkpoint is bound to
-it. Otherwise record `null` (historical/unverified); never manufacture identity.
+it. For a reviewed package, revalidate the same root, manifest, caller-pinned
+digest and selected path. An invalid package never falls back to directory
+identity. Otherwise record `null` (historical/unverified); never manufacture identity.
 
 Append exactly one line to `out/scores/index.jsonl` — valid JSON, no trailing comma.
 Use lowercase tier values (`green`, `yellow`, `orange`, `red`); resolve the

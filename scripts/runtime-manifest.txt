@@ -28,6 +28,7 @@ doctor.py
 quickstart.py
 
 # ── Skill runtime helpers ──
+score_identity.py
 checkpoint.py
 marker_block.py
 post_mr_comment.py

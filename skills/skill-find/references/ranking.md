@@ -36,8 +36,9 @@ When entries from different sources yield the same numeric match, order them by 
 
 ## Next-step recommendation per result
 
-- Match ≥ 75% AND quality score ≥ 70: `✓ Use directly` → show invocation hint
-- Match ≥ 75% AND quality score < 70: `⚠ Use, but run skill-evaluate first` — quality below threshold
-- Match ≥ 75% AND quality = n/a (no cached score): `✓ Use — run skill-evaluate to confirm quality` — only gate on quality once a score exists
+- Any verified receipt with `safety_gate_triggered = true`: `✗ Safety gate — do not recommend use`, regardless of score or match.
+- Match ≥ 75% AND exact verified receipt with `direct_use_eligible = true`: `✓ Source quality supports use` → show invocation hint; this is not runtime or authorization proof.
+- Match ≥ 75% AND exact verified receipt with quality score < 70: `⚠ Evaluate/improve before use` — quality below threshold.
+- Match ≥ 75% AND quality = n/a (unverified receipt): `? Evaluate this exact artifact first` — no direct-use recommendation. Never transfer an evaluation across revisions or origins.
 - Match 50–74%: `~ Partial — run skill-compare to adapt for your context`
 - Match 25–49%: `○ Weak match — use as reference only when writing a new skill`

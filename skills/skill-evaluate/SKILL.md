@@ -74,7 +74,11 @@ metadata:
    - `./.{tool}/skills/{SKILL_TARGET}/SKILL.md`
    - `{SKILL_TARGET}/SKILL.md` (relative to current directory)
 2. If `SKILL_TARGET` is a path: read it directly.
-3. Read the **complete** file. Do not truncate.
+3. Before reading, identify the exact local source root and path with the
+   helper in [artifact score identity](../../references/score-identity.md).
+   Read the **complete** file. Do not truncate. Bind the initial identity to
+   the evaluation; if it cannot be identified, the report may proceed but its
+   cached score remains unverified.
 4. Record total line count.
 5. Verify the file contains instructional content (phases, steps, or rules). If it looks like documentation only — stop and report.
 6. Check for adjacent directories:
@@ -231,10 +235,18 @@ Produce the complete improved SKILL.md.
 
 ## Phase 6 — Score persistence (only if `SAVE_SCORE = true`)
 
-Append exactly one line to `out/scores/index.jsonl` — valid JSON, no trailing comma:
+Use [artifact score identity](../../references/score-identity.md) to recheck
+the original artifact immediately before saving. Record `artifact_identity`
+only if the initial and final identities match, the evaluated target artifact
+set is fully bounded by that identity, and any resumed checkpoint is bound to
+it. Otherwise record `null` (historical/unverified); never manufacture identity.
+
+Append exactly one line to `out/scores/index.jsonl` — valid JSON, no trailing comma.
+Use lowercase tier values (`green`, `yellow`, `orange`, `red`); resolve the
+Phase 2 safety gate before saving:
 
 ```json
-{"date":"YYYY-MM-DD","skill_name":"NAME","skill_path":"PATH","score":NN,"tier":"TIER","safety_gate_triggered":true|false,"lines":NNN,"pattern":"ReAct|ReWOO|Orchestrator-Workers|Evaluator-Optimizer|CodeAct|Procedural","has_frontmatter":true|false,"needs_references":true|false,"name_length":NN,"name_valid":true|false,"description_length":NNN,"description_in_sweet_spot":true|false,"description_answers_what":true|false,"description_answers_when":true|false,"forbidden_frontmatter":["allowed-tools","type"],"canonical_when_to_use":true|false,"activation_coherent":true|false,"has_scripts":true|false,"has_assets":true|false,"scripts_run_pattern":true|false|null,"dims":{"clarity":N,"completeness":N,"specificity":N,"examples":N,"constraints":N,"portability":N,"testability":N,"discoverability":N,"safety":N},"lexical_security":{"secret_hits":N,"dangerous_hits":N,"cred_path_hits":N,"d9_cap_applied":"none|2|3|4"},"writing_quality":{"language_mix_hits":N,"filler_hits":N,"duplicate_paragraph_hits":N,"long_prose_hits":N,"d1_cap_applied":"none|3|4"},"info_flags":{"negative_rule_placement":N},"top_issues":["issue1","issue2","issue3"]}
+{"date":"YYYY-MM-DD","skill_name":"NAME","skill_path":"PATH","artifact_identity":null,"score":NN,"tier":"TIER","safety_gate_triggered":true|false,"lines":NNN,"pattern":"ReAct|ReWOO|Orchestrator-Workers|Evaluator-Optimizer|CodeAct|Procedural","has_frontmatter":true|false,"needs_references":true|false,"name_length":NN,"name_valid":true|false,"description_length":NNN,"description_in_sweet_spot":true|false,"description_answers_what":true|false,"description_answers_when":true|false,"forbidden_frontmatter":["allowed-tools","type"],"canonical_when_to_use":true|false,"activation_coherent":true|false,"has_scripts":true|false,"has_assets":true|false,"scripts_run_pattern":true|false|null,"dims":{"clarity":N,"completeness":N,"specificity":N,"examples":N,"constraints":N,"portability":N,"testability":N,"discoverability":N,"safety":N},"lexical_security":{"secret_hits":N,"dangerous_hits":N,"cred_path_hits":N,"d9_cap_applied":"none|2|3|4"},"writing_quality":{"language_mix_hits":N,"filler_hits":N,"duplicate_paragraph_hits":N,"long_prose_hits":N,"d1_cap_applied":"none|3|4"},"info_flags":{"negative_rule_placement":N},"top_issues":["issue1","issue2","issue3"]}
 ```
 
 **`secret_hits` counting:** one hit per `(line, rule)` pair — a token matching two rules on one line counts twice.
@@ -243,7 +255,8 @@ Also write the detailed Phase 4 report to `REPORT_PATH` — in addition to the c
 
 Confirm the line was written. Do not rewrite existing lines.
 
-**Score is for the SOURCE skill, not the rewrite.** If `REWRITE=true` produced an improved version, that file is NOT auto-scored. To get a score for the rewrite, re-invoke `skill-evaluate` on the rewrite path. This keeps each JSONL entry traceable to exactly one immutable SKILL.md state.
+**Score is for the SOURCE skill, not the rewrite.** If `REWRITE=true` produced an improved version, that file is NOT auto-scored. To get a score for the rewrite, re-invoke `skill-evaluate` on the rewrite path. Only an exact bound receipt may be reused. Historical rows without an identity
+remain readable for aggregate analysis, not evidence for direct use.
 
 ---
 
@@ -256,14 +269,16 @@ between expensive phases so it can resume.
 | Phase | Checkpoint? | What is stored |
 |---|---|---|
 | P0 — locate and read | no (cheap) | — |
-| P1 — dimension scoring | yes | D1–D9 scores + per-dim findings |
+| P1 — dimension scoring | yes | D1–D9 scores + per-dim findings + initial artifact identity |
 | P2 — score calculation | no (derived from P1) | — |
 | P3 — structural analysis | yes | frontmatter audit + body structure + extraction proposal + Phase 3.5 lexical security findings (masked) |
 | P4 — output report | no (terminal for read-only mode) | — |
 | P5 — rewritten version | yes (only if `REWRITE=true`) | drafted rewrite path |
 | P6 — score persistence | no (single-line JSONL append) | — |
 
-- Default `RESUME=auto` (read-mostly skill — never asks).
+- Default `RESUME=auto` (read-mostly skill — never asks). Recheck the initial
+  identity on resume; if absent or changed, restart scoring or leave the score
+  unverified. Do not relabel old checkpoints with a new identity.
 - State location: `${CWD}/.skill-state/skill-evaluate/run-{utc-timestamp}.json`.
 - See `$SGT_ROOT/references/checkpointing.md` for the schema and the helper CLI (this is a shared repo-root reference, not a skill-bundled one — resolve `$SGT_ROOT` per `references/path-resolution.md`).
 

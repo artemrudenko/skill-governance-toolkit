@@ -780,6 +780,13 @@ else
   fail "build_index parser tests failed — run: python3 scripts/test_build_index.py"
 fi
 
+# The score identity helper uses the same standard-library-only runtime lane.
+if python3 "$ROOT/scripts/test_score_identity.py" >/dev/null 2>&1; then
+  pass "artifact score identity and exact receipt lookup tests pass"
+else
+  fail "score identity tests failed — run: python3 scripts/test_score_identity.py"
+fi
+
 # ── P37: release-notes extraction from CHANGELOG ─────────────────────────────
 # The GitLab release job derives the per-tag Release body from CHANGELOG.md
 # via extract_release_notes.py (single source — no hand-maintained notes

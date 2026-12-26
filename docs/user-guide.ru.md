@@ -637,8 +637,12 @@ python3 scripts/build_index.py
 sgt gate --base main
 ```
 
-Тренд score persistence: `out/scores/index.jsonl` — append-only лог каждого
-запуска `skill-evaluate` — отслеживай тренды качества скилов во времени.
+Тренд score persistence: `out/scores/index.jsonl` остаётся append-only логом
+запусков `skill-evaluate`. Поиск переносит оценку только из точной
+[квитанции артефакта](../references/score-identity.md), а не по имени или
+старому пути. Старые оценки остаются историческими; неподтверждённая оценка
+не означает готовность. Оценка исходника не является проверкой исполнения
+или разрешением на запуск.
 
 ---
 

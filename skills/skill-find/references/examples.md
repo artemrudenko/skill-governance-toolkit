@@ -14,7 +14,8 @@ Three worked examples covering strong match, partial match (→ skill-compare), 
     "Quality evaluator for SKILL.md files. Scores across 9 dimensions:
     clarity, completeness, specificity, examples, constraints, portability,
     testability, discoverability, safety..."
-    ✓ Use directly — invoke with SKILL_TARGET=your-skill
+    ✓ Source quality supports use — invoke with SKILL_TARGET=your-skill
+    (Exact artifact receipt verified; runtime and permissions not established.)
 ```
 
 ## Example 2 — Partial match leading to skill-compare
@@ -25,7 +26,7 @@ Three worked examples covering strong match, partial match (→ skill-compare), 
 
 ```
 #1  skill-compare                                  [project]
-    Match: 71%  ·  Quality: 88/100 🟢
+    Match: 71%  ·  Quality: 88/100 🟢 (exact artifact receipt)
     "Compare a local skill against similar skills in a corporate repository
     to find overlap, conflicts, and sync opportunities..."
     ~ Partial — run skill-compare to adapt for your context

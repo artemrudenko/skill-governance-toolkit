@@ -390,6 +390,17 @@ else
   fail "managed runtime tests failed — run: python3 scripts/test_managed_runtime.py"
 fi
 
+if python3 "$ROOT/scripts/test_ownership_links.py" >/dev/null 2>&1; then
+  pass "ownership link safety tests pass"
+else
+  fail "ownership link tests failed — run: python3 scripts/test_ownership_links.py"
+fi
+if python3 "$ROOT/scripts/test_configure_org.py" >/dev/null 2>&1; then
+  pass "organization configuration tests pass"
+else
+  fail "organization configuration tests failed — run: python3 scripts/test_configure_org.py"
+fi
+
 # ── P14: sgt command facade behavior ─────────────────────────────────────────
 
 phase "P14 — sgt command facade behavior"
@@ -783,6 +794,24 @@ if python3 "$ROOT/scripts/test_build_index.py" >/dev/null 2>&1; then
   pass "build_index parser + write_index round-trip tests pass"
 else
   fail "build_index parser tests failed — run: python3 scripts/test_build_index.py"
+fi
+
+# The score identity helper uses the same standard-library-only runtime lane.
+if python3 "$ROOT/scripts/test_score_identity.py" >/dev/null 2>&1; then
+  pass "artifact score identity and exact receipt lookup tests pass"
+else
+  fail "score identity tests failed — run: python3 scripts/test_score_identity.py"
+fi
+if python3 "$ROOT/scripts/test_package_identity.py" >/dev/null 2>&1; then
+  pass "package discovery and reviewed identity tests pass"
+else
+  fail "package identity tests failed — run: python3 scripts/test_package_identity.py"
+fi
+
+if python3 "$ROOT/scripts/test_usage_audit.py" >/dev/null 2>&1; then
+  pass "bounded opt-in usage audit tests pass"
+else
+  fail "usage audit tests failed — run: python3 scripts/test_usage_audit.py"
 fi
 
 # ── P37: release-notes extraction from CHANGELOG ─────────────────────────────

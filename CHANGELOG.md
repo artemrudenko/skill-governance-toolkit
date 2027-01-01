@@ -17,6 +17,20 @@ start blocking on the next `SGT_REF` bump (see
 
 ---
 
+## [1.22.0] — 2027-01-01 — exact artifact receipts and local package discovery
+
+### Added
+- Discover explicitly selected local plugin packages without installing or updating them.
+- Bind cached quality scores to the selected local skill directory or independently reviewed package files and origin. Package identity includes the approved manifest digest.
+- Provide an opt-in, bounded developer-only usage audit for explicitly selected synthetic or local Claude transcript directories. No runtime installation or model calls.
+
+### Changed
+- Old name/path-only scores are no longer treated as verified readiness. Re-evaluate the exact artifact; do not migrate old scores as evidence. Identity remains evidence of bytes, not authorization or proof of behavior.
+- Require a trusted toolkit root for executing identity helpers. An unverified receipt is not a successful lookup.
+- Exercise identity helpers in a standalone consumer installation and include ownership-link, configuration, and usage regressions in self-CI.
+
+---
+
 ## [1.21.4] — 2026-11-14 — preserve runtime changes on upgrade
 
 ### Fixed

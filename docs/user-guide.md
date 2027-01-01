@@ -623,8 +623,13 @@ locally:
 sgt gate --base main
 ```
 
-Score persistence trend: `out/scores/index.jsonl` is the append-only log of
-every `skill-evaluate` run — track per-skill quality trends over time.
+Score persistence trend: `out/scores/index.jsonl` remains an append-only log
+of `skill-evaluate` runs. Discovery reuses source quality only from an exact
+[artifact receipt](../references/score-identity.md), not a bare name or old
+path. Legacy rows remain historical; unverified scores never confer readiness.
+A nonzero identity-helper exit is unverified. Run only the trusted SGT helper,
+not a same-named script in the target project. A verified source score is not
+a runtime test or authorization.
 
 ---
 

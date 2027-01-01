@@ -40,6 +40,23 @@ jobs:
       - name: Run release-ready audit engine gate
         run: python3 scripts/agent_audit.py audit-project . --profile release-ready --fail-on any --format json
 
+  minimum-python:
+    name: Python 3.8 identity and standalone compatibility
+    # Legacy compatibility only: setup-python has 3.8 builds for Ubuntu 24.04,
+    # not for Ubuntu 26.04 (ubuntu-latest). No new runtime dependency.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.8.18"
+      - name: Test newly shipped helpers and standalone install
+        run: |
+          python scripts/test_score_identity.py
+          python scripts/test_package_identity.py
+          python scripts/test_usage_audit.py
+          python scripts/test_install.py InstallContentTests.test_installed_identity_helpers_work_without_harness
+
   windows-parity:
     name: install.ps1 behavioral parity (pwsh)
     # Ubuntu ships pwsh. Tests exercise Unix delegation and force the native

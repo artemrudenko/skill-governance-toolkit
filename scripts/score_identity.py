@@ -252,7 +252,7 @@ def main() -> int:
     except (OSError, RuntimeError, RecursionError, UnicodeError):
         output = _unverified("artifact_unavailable")
     print(json.dumps(output, sort_keys=True))
-    return 0
+    return 0 if output["status"] in ("identified", "verified") else 1
 
 
 if __name__ == "__main__":

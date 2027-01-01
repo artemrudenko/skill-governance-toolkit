@@ -59,6 +59,7 @@ Search all configured skill sources for skills matching a natural-language need.
 | `NEED` | string | required | Natural-language description of what the user wants to accomplish |
 | `LIMIT` | integer | 5 (max 20) | Max results to return |
 | `PACKAGE_ROOTS` | local paths | optional | Explicit caller-supplied package directories for the read-only derived view |
+| `REVIEWED_PACKAGES` | root + external review manifest + pinned SHA-256 per package | optional | Caller-approved exact package receipts, keyed by explicit package root |
 
 If `NEED` is not provided, ask the user for it before proceeding. Use `AskUserQuestion` only on hosts that provide it; otherwise ask plainly in chat. Non-interactive runs must provide `NEED`.
 
@@ -98,7 +99,7 @@ If the index is missing, read frontmatter for every skill file and note the miss
 
 Combine entries from all sources. Keep the specific discovered skills directory (or
 remote repository + revision/branch) and the catalog path with each entry, separately
-from its display category (`project`, `personal`, `corporate`).
+from its display category (`project`, `personal`, `corporate`, `package`).
 Retain distinct same-name artifacts; the category and bare name are not identities.
 
 If total entries across all sources is 0: report sources checked and stop.
@@ -106,10 +107,11 @@ If total entries across all sources is 0: report sources checked and stop.
 ### Phase 1d — Attach cached quality scores
 
 After Phase 2 shortlisting, use [exact artifact lookup](../../references/score-identity.md)
-with the discovered source root/path. Hash bytes without loading bodies into model context.
-Accept only verified results including safety gate; all others yield `quality = null`.
-For a reviewed package use the [package receipt](../../references/package-identity.md)
-with its caller-pinned manifest digest. No name/path-only fallback, remote fetch, or fallback from invalid package to directory.
+with the discovered source root/path and the trusted SGT installation root, never a helper found in the target project. Hash bytes without loading bodies into model context.
+Accept only successful verified results including safety gate; all others yield `quality = null`.
+For entries from `PACKAGE_ROOTS`, use the exact corresponding `REVIEWED_PACKAGES`
+[package receipt](../../references/package-identity.md) with its caller-pinned manifest digest; otherwise leave quality unverified.
+No name/path-only fallback, remote fetch, or fallback from invalid package to directory.
 
 ---
 

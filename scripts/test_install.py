@@ -25,9 +25,11 @@ DEV_ONLY_NEVER_SHIP = (
     "audit.sh",
     "generate_subset_agents_md.py",
     "extract_release_notes.py",
+    "usage_audit.py",
 )
 # Runtime files an end install must be able to find (CLI/MCP/skill smoke set).
-RUNTIME_SMOKE = ("agent_governance_mcp.py", "sgt.py", "checkpoint.py", "agent_audit.py")
+RUNTIME_SMOKE = ("agent_governance_mcp.py", "sgt.py", "checkpoint.py", "agent_audit.py",
+                 "package_identity.py", "score_identity.py")
 
 # Matches `scripts/<name>.py|sh` references inside instruction files.
 _SCRIPT_REF_RE = re.compile(r"scripts/([A-Za-z0-9_.-]+\.(?:py|sh))")
@@ -409,6 +411,30 @@ class InstallContentTests(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             for needed in RUNTIME_SMOKE:
                 self.assertTrue(list(target.rglob(needed)), f"runtime script {needed} missing from install")
+
+    def test_installed_identity_helpers_work_without_harness(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "consumer"
+            target.mkdir()
+            result = self._install_all(target)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            scripts = target / "scripts"
+            package = root / "fixture-package"
+            skill = package / "skills" / "example-find" / "SKILL.md"
+            skill.parent.mkdir(parents=True)
+            (package / "plugin.json").write_text(json.dumps({"name": "fixture-package", "version": "0.1.0"}), encoding="utf-8")
+            skill.write_text("---\nname: example-find\ndescription: Find a fixture.\n---\n# Example\n", encoding="utf-8")
+            for helper, args, expected in (
+                ("package_identity.py", ["discover", "--package-root", str(package)], "complete"),
+                ("score_identity.py", ["identity", "--source-root", str(package / "skills"), "--skill-path", "example-find/SKILL.md"], "identified"),
+            ):
+                with self.subTest(helper=helper):
+                    run = subprocess.run([sys.executable, str(scripts / helper), *args], cwd=target,
+                                         text=True, capture_output=True, check=False)
+                    self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+                    self.assertEqual(json.loads(run.stdout)["status"], expected)
+            self.assertFalse(list(target.rglob("usage_audit.py")))
 
     def test_filtered_install_tailors_agents_md_and_skills(self) -> None:
         """A --skill subset install must (a) copy only the requested skill, and

@@ -110,6 +110,16 @@ class PackageTests(unittest.TestCase):
         with self.assertRaisesRegex(si.Unverified, "skill_name_path_mismatch"):
             pi.discover([self.a])
 
+    def test_duplicate_skill_frontmatter_key_rejected_in_discovery_and_identity(self):
+        for duplicate in (b"name: other\n", b"description: Other description.\n"):
+            with self.subTest(duplicate=duplicate):
+                (self.a / SKILL).write_bytes(SKILL_BODY.replace(b"---\nname:", b"---\n" + duplicate + b"name:", 1))
+                with self.assertRaisesRegex(si.Unverified, "duplicate_skill_frontmatter_key"):
+                    pi.discover([self.a])
+                digest = self.reviewed_fixture()
+                with self.assertRaisesRegex(si.Unverified, "duplicate_skill_frontmatter_key"):
+                    self.identity(digest)
+
     def test_reviewed_exact_identity_matches_existing_score_lookup(self):
         ident = self.identity()
         self.assertEqual(ident["schema"], pi.PACKAGE_SCHEMA)

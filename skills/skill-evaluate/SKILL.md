@@ -77,6 +77,7 @@ metadata:
 2. If `SKILL_TARGET` is a path: read it directly.
 3. Before reading, identify the exact local source root and path with the
    helper in [artifact score identity](../../references/score-identity.md).
+   Run it only from the trusted SGT installation, not the target or CWD fallback.
    Read the **complete** file. Do not truncate. Bind the initial identity to
    the evaluation; if it cannot be identified, the report may proceed but its
    cached score remains unverified. For an explicit `REVIEWED_PACKAGE`, use

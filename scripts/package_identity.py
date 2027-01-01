@@ -144,7 +144,21 @@ def _slug(path: str) -> str:
 
 
 def _skill_meta(raw: bytes, slug: str) -> dict[str, Any]:
-    frontmatter = build_index.parse_frontmatter(raw.decode("utf-8"))
+    text = raw.decode("utf-8")
+    header = build_index.FRONTMATTER_RE.match(text)
+    if header:
+        # The shared parser uses a small YAML subset and otherwise keeps the
+        # last value of a repeated key. A package identity must not accept
+        # ambiguous top-level declarations such as two distinct names.
+        seen = set()
+        for line in header.group(1).splitlines():
+            match = re.match(r"^([A-Za-z0-9_-]+)\s*:", line)
+            if match:
+                key = match.group(1)
+                if key in seen:
+                    fail("duplicate_skill_frontmatter_key")
+                seen.add(key)
+    frontmatter = build_index.parse_frontmatter(text)
     if not frontmatter or frontmatter.get("name") != slug:
         fail("skill_name_path_mismatch")
     description = frontmatter.get("description")

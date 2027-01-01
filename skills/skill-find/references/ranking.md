@@ -32,7 +32,7 @@ Sort all entries by match score descending. Apply `LIMIT`.
 
 ## Tie-break on identical match score
 
-When entries from different sources yield the same numeric match, order them by source priority — `project` > `personal` > `corporate`. Project-local skills take precedence because they reflect the user's most recent decisions; corporate is the lowest-priority fallback (it may be out-of-sync with the user's intent).
+When entries from different sources yield the same numeric match, order them by source priority — `project` > `personal` > `corporate` > `package`. Project-local skills take precedence because they reflect the user's most recent decisions; explicit package discovery does not imply activation or priority over installed sources.
 
 ## Next-step recommendation per result
 

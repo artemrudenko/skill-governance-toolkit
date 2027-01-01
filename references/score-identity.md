@@ -7,7 +7,15 @@ unchanged except for the additive receipt field below.
 
 ## Identify one local source
 
-Resolve the trusted toolkit root with [path resolution](path-resolution.md).
+Use the path conventions in [path resolution](path-resolution.md), but
+identity and receipt lookup require a **trusted SGT installation root**.
+Resolve it from a caller-approved explicit `SGT_ROOT` or the known SGT
+plugin installation itself. A target directory or CWD merely containing
+`scripts/` and `skills/` is not evidence that it is SGT. Do not execute a
+helper found by that fallback or in an unreviewed target package. Verify
+the helper path against the trusted installation/runtime manifest; if its
+origin is ambiguous, leave quality unverified instead of running it.
+
 Use the **actual discovered skills directory** as the source root, and the
 normalized POSIX path to the artifact within that directory (for example
 `example/SKILL.md`, not `skills/example/SKILL.md`). Existing managed index
@@ -43,7 +51,7 @@ symlink descendants (including symlinked skills), missing files, nonregular
 files, invalid paths, and an artifact beyond 512 entries or 64 MiB total.
 An explicit source-root alias resolves to its canonical local root. A move
 to a different root requires new evidence. Failure produces
-`status: "unverified"`; never substitute a guessed digest.
+`status: "unverified"` and a nonzero exit; never substitute a guessed digest.
 
 ## Save a receipt
 
@@ -80,7 +88,8 @@ python3 "$SGT_ROOT/scripts/score_identity.py" lookup \
 ```
 
 Accept `quality`, `tier`, `safety_gate_triggered` and
-`direct_use_eligible` only if `status: "verified"`. The helper selects the
+`direct_use_eligible` only if the exit is zero and `status: "verified"`.
+A nonzero exit is unverified. Keep the JSON reason for diagnosis. The helper selects the
 latest date among exact identity matches. Conflicting decisions on that date,
 invalid receipts, an absent/invalid/oversized store (8 MiB; duplicate
 JSON keys and non-JSON numeric constants rejected), missing

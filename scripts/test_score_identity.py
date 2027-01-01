@@ -230,10 +230,35 @@ class ScoreIdentityTests(unittest.TestCase):
         )
         self.assertEqual(json.loads(out)["quality"], 95)
         (self.a / self.rel).write_text(FIXTURE + "changed", encoding="utf-8")
-        out = subprocess.check_output(
-            [sys.executable, "-B", str(HELPER), "lookup", *args, "--scores", str(self.store)], text=True,
+        stale = subprocess.run(
+            [sys.executable, "-B", str(HELPER), "lookup", *args, "--scores", str(self.store)],
+            text=True, capture_output=True,
         )
-        self.assert_unverified(json.loads(out))
+        self.assertNotEqual(stale.returncode, 0)
+        self.assert_unverified(json.loads(stale.stdout))
+        missing = subprocess.run(
+            [sys.executable, "-B", str(HELPER), "identity",
+             "--source-root", str(self.a), "--skill-path", "missing/SKILL.md"],
+            text=True, capture_output=True,
+        )
+        self.assertNotEqual(missing.returncode, 0)
+        self.assert_unverified(json.loads(missing.stdout))
+
+    def test_explicit_trusted_helper_with_decoy_consumer_cwd(self) -> None:
+        # The reference's explicit trusted-root invocation must not select a
+        # same-named executable from the target project.
+        consumer = self.root / "consumer"
+        decoy = consumer / "scripts" / HELPER.name
+        decoy.parent.mkdir(parents=True)
+        (consumer / "skills").mkdir()
+        decoy.write_text("raise RuntimeError('untrusted decoy')\n", encoding="utf-8")
+        run = subprocess.run(
+            [sys.executable, "-B", str(HELPER.resolve()), "identity",
+             "--source-root", str(self.a), "--skill-path", self.rel],
+            cwd=consumer, text=True, capture_output=True,
+        )
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(json.loads(run.stdout)["artifact_identity"], self.identity())
 
     @unittest.skipUnless(os.name == "posix", "shell installer requires POSIX")
     def test_isolated_project_install_ships_helper_and_shared_reference(self) -> None:
